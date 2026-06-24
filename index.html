@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MasterPrint — Buscador de Toners</title>
+<style>
+  :root {
+    --mp-blue: #1A7AC7;
+    --mp-blue-dark: #0D4F8A;
+    --mp-blue-light: #5BA8E0;
+    --mp-black: #111111;
+    --mp-gray: #F4F6F9;
+    --mp-gray-2: #E8ECF2;
+    --mp-text: #1a1a2e;
+    --mp-text-muted: #6B7A99;
+    --mp-white: #FFFFFF;
+    --radius: 10px;
+    --shadow: 0 4px 24px rgba(26,122,199,0.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F0F4FA;
+    color: var(--mp-text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0D1B2E 0%, #0D4F8A 60%, #1A7AC7 100%);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+  }
+  .header-logo { display: flex; align-items: center; gap: 16px; }
+  .header-logo svg { height: 44px; width: auto; }
+  .header-tagline {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-left: 1px solid rgba(255,255,255,0.2);
+    padding-left: 16px;
+  }
+  .header-right {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    text-align: right;
+    line-height: 1.6;
+  }
+  .header-right strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0D1B2E 0%, #0D4F8A 55%, #1A7AC7 100%);
+    padding: 60px 32px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(26,122,199,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tiger {
+    position: absolute;
+    right: 40px; bottom: 0;
+    width: 200px;
+    opacity: 0.12;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--mp-blue-light);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero h1 span { color: var(--mp-blue-light); }
+  .hero p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  /* ── TABS ── */
+  .tabs-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 0;
+  }
+  .tab-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    padding: 11px 28px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn.active {
+    background: #F0F4FA;
+    border-color: transparent;
+    color: var(--mp-blue-dark);
+    border-bottom: none;
+  }
+  .tab-btn:not(.active):hover {
+    background: rgba(255,255,255,0.14);
+  }
+
+  /* ── MAIN CARD ── */
+  .main-card {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--mp-white);
+    border-radius: 0 12px 12px 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* ── SEARCH AREA ── */
+  .search-panel {
+    padding: 32px 36px 24px;
+    border-bottom: 1px solid var(--mp-gray-2);
+  }
+  .search-label {
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--mp-text-muted);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .search-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .search-row input {
+    flex: 1;
+    padding: 13px 18px;
+    font-size: 15px;
+    border: 1.5px solid var(--mp-gray-2);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border 0.2s;
+    color: var(--mp-text);
+    background: var(--mp-gray);
+    font-family: inherit;
+  }
+  .search-row input:focus { border-color: var(--mp-blue); background: #fff; }
+  .search-row input::placeholder { color: var(--mp-text-muted); font-size: 14px; }
+  .search-hints {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .hint-label { font-size: 12px; color: var(--mp-text-muted); }
+  .hint-chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    background: var(--mp-gray);
+    border: 1px solid var(--mp-gray-2);
+    border-radius: 20px;
+    color: var(--mp-blue-dark);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .hint-chip:hover { background: var(--mp-blue); color: #fff; border-color: var(--mp-blue); }
+
+  /* ── RESULTS ── */
+  .results-panel { padding: 20px 36px 32px; min-height: 280px; }
+
+  .state-idle, .state-loading, .state-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px;
+    text-align: center;
+  }
+  .state-idle p, .state-empty p { color: var(--mp-text-muted); font-size: 14px; line-height: 1.7; margin-top: 10px; }
+  .state-icon {
+    width: 56px; height: 56px;
+    background: var(--mp-gray);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+  .state-icon svg { width: 26px; height: 26px; color: var(--mp-text-muted); }
+
+  .loading-ring {
+    width: 40px; height: 40px;
+    border: 3px solid var(--mp-gray-2);
+    border-top-color: var(--mp-blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 14px; color: var(--mp-text-muted); }
+
+  .result-count {
+    font-size: 12px;
+    color: var(--mp-text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--mp-gray-2);
+  }
+  .result-count span { color: var(--mp-blue); }
+
+  .result-card {
+    background: #fff;
+    border: 1px solid var(--mp-gray-2);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: start;
+  }
+  .result-card:hover { box-shadow: 0 4px 20px rgba(26,122,199,0.12); border-color: var(--mp-blue-light); }
+
+  .rc-code {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--mp-text);
+    letter-spacing: 0.3px;
+  }
+  .rc-desc {
+    font-size: 13px;
+    color: var(--mp-text-muted);
+    margin-top: 3px;
+  }
+  .rc-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .badge-cat {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #EBF4FF;
+    color: var(--mp-blue-dark);
+  }
+  .badge-cat.color { background: #FFF3E8; color: #B45309; }
+
+  .rc-right { text-align: right; }
+  .rc-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--mp-blue-dark);
+    white-space: nowrap;
+  }
+  .rc-price-label { font-size: 11px; color: var(--mp-text-muted); font-weight: 400; }
+
+  .rc-printers { margin-top: 12px; grid-column: 1/-1; }
+  .rc-printers-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--mp-text-muted);
+    margin-bottom: 7px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .printer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .printer-chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    background: var(--mp-gray);
+    border: 1px solid var(--mp-gray-2);
+    border-radius: 6px;
+    color: var(--mp-text);
+    font-weight: 500;
+  }
+  .printer-loading {
+    font-size: 12px;
+    color: var(--mp-text-muted);
+    font-style: italic;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mini-ring {
+    width: 12px; height: 12px;
+    border: 2px solid var(--mp-gray-2);
+    border-top-color: var(--mp-blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+
+  .rc-reason {
+    grid-column: 1/-1;
+    font-size: 12px;
+    color: var(--mp-blue-dark);
+    background: #EBF4FF;
+    border-radius: 6px;
+    padding: 7px 12px;
+    margin-top: 6px;
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    max-width: 860px;
+    margin: 24px auto 40px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--mp-text-muted);
+    line-height: 1.8;
+  }
+  footer strong { color: var(--mp-blue-dark); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    max-width: 860px;
+    margin: -20px auto 0;
+    background: #fff;
+    border-radius: 12px 12px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    border: 1px solid var(--mp-gray-2);
+    border-bottom: none;
+    overflow: hidden;
+  }
+  .stat-item {
+    padding: 16px 20px;
+    text-align: center;
+    border-right: 1px solid var(--mp-gray-2);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--mp-blue-dark); }
+  .stat-lbl { font-size: 11px; color: var(--mp-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    .header-inner { padding: 12px 18px; }
+    .header-tagline { display: none; }
+    .hero { padding: 40px 18px 60px; }
+    .hero h1 { font-size: 26px; }
+    .main-card { border-radius: 0 0 12px 12px; }
+    .search-panel, .results-panel { padding: 20px 18px; }
+    .stats-bar { grid-template-columns: 1fr 1fr 1fr; }
+    .stat-item { padding: 12px 8px; }
+    .stat-num { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="header-logo">
+      <!-- MP Logo SVG inline based on brand colors -->
+      <svg viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- M letter -->
+        <polygon points="8,48 8,12 22,12 30,30 38,12 52,12 52,48 42,48 42,26 34,44 26,44 18,26 18,48" fill="#1A7AC7"/>
+        <!-- black notch on M -->
+        <polygon points="22,12 30,30 27,35 16,12" fill="#111111"/>
+        <!-- P letter -->
+        <rect x="56" y="12" width="10" height="36" fill="#1A7AC7"/>
+        <path d="M56 12 h20 a14 14 0 0 1 0 20 h-20 z" fill="#1A7AC7"/>
+        <path d="M60 16 h14 a10 10 0 0 1 0 12 h-14 z" fill="#0D4F8A"/>
+        <!-- divider -->
+        <line x1="92" y1="8" x2="92" y2="52" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+        <!-- MASTER PRINT text -->
+        <text x="100" y="30" fill="white" font-size="16" font-weight="700" font-family="Segoe UI,Arial,sans-serif" letter-spacing="2">MASTER</text>
+        <text x="100" y="49" fill="#1A7AC7" font-size="16" font-weight="700" font-family="Segoe UI,Arial,sans-serif" letter-spacing="2">PRINT</text>
+      </svg>
+      <span class="header-tagline">Premium Laserjet Toner</span>
+    </div>
+    <div class="header-right">
+      <strong>Buscador Oficial de Compatibilidad</strong><br>
+      Venezuela · Precios en USD
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <!-- Tiger SVG (inline, brand-colored) -->
+  <svg class="hero-tiger" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body -->
+    <ellipse cx="100" cy="180" rx="55" ry="70" fill="white"/>
+    <!-- Stripes body -->
+    <path d="M60 150 Q80 155 70 180 Q65 165 55 160Z" fill="#ccc" opacity="0.5"/>
+    <path d="M140 150 Q120 155 130 180 Q135 165 145 160Z" fill="#ccc" opacity="0.5"/>
+    <path d="M75 200 Q90 205 80 220 Q72 212 70 205Z" fill="#ccc" opacity="0.5"/>
+    <path d="M125 200 Q110 205 120 220 Q128 212 130 205Z" fill="#ccc" opacity="0.5"/>
+    <!-- Head -->
+    <ellipse cx="100" cy="95" rx="50" ry="48" fill="white"/>
+    <!-- Ears -->
+    <polygon points="58,55 46,20 75,50" fill="white"/>
+    <polygon points="62,52 52,28 74,48" fill="#ddd"/>
+    <polygon points="142,55 154,20 125,50" fill="white"/>
+    <polygon points="138,52 148,28 126,48" fill="#ddd"/>
+    <!-- Face markings / stripes -->
+    <path d="M65 70 Q70 75 65 85" stroke="#bbb" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M60 78 Q66 80 62 88" stroke="#bbb" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M135 70 Q130 75 135 85" stroke="#bbb" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M140 78 Q134 80 138 88" stroke="#bbb" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Eyes -->
+    <ellipse cx="82" cy="88" rx="11" ry="9" fill="#1A7AC7"/>
+    <ellipse cx="118" cy="88" rx="11" ry="9" fill="#1A7AC7"/>
+    <ellipse cx="82" cy="88" rx="6" ry="7" fill="#0D1B2E"/>
+    <ellipse cx="118" cy="88" rx="6" ry="7" fill="#0D1B2E"/>
+    <circle cx="84" cy="86" r="2" fill="white"/>
+    <circle cx="120" cy="86" r="2" fill="white"/>
+    <!-- Nose -->
+    <ellipse cx="100" cy="108" rx="10" ry="7" fill="#ccc"/>
+    <ellipse cx="100" cy="106" rx="6" ry="4" fill="#aaa"/>
+    <!-- Mouth -->
+    <path d="M94 114 Q100 120 106 114" stroke="#888" stroke-width="1.5" fill="none"/>
+    <!-- Whiskers -->
+    <line x1="50" y1="105" x2="80" y2="108" stroke="#bbb" stroke-width="1"/>
+    <line x1="48" y1="112" x2="78" y2="112" stroke="#bbb" stroke-width="1"/>
+    <line x1="150" y1="105" x2="120" y2="108" stroke="#bbb" stroke-width="1"/>
+    <line x1="152" y1="112" x2="122" y2="112" stroke="#bbb" stroke-width="1"/>
+    <!-- Paws -->
+    <ellipse cx="70" cy="248" rx="22" ry="14" fill="white"/>
+    <ellipse cx="130" cy="248" rx="22" ry="14" fill="white"/>
+    <ellipse cx="60" cy="192" rx="18" ry="12" fill="white"/>
+    <ellipse cx="140" cy="192" rx="18" ry="12" fill="white"/>
+  </svg>
+
+  <p class="hero-eyebrow">Catálogo Oficial Venezuela 2026</p>
+  <h1>Encuentra el toner <span>exacto</span> para tu impresora</h1>
+  <p>Busca por código de toner o por modelo de impresora. Información de compatibilidad en tiempo real.</p>
+
+  <div class="tabs-wrapper">
+    <button class="tab-btn active" id="tab-toner" onclick="switchTab('toner')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+      Buscar por toner
+    </button>
+    <button class="tab-btn" id="tab-printer" onclick="switchTab('printer')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Buscar por impresora
+    </button>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">63+</div>
+    <div class="stat-lbl">Toners en catálogo</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">HP · Canon · Samsung</div>
+    <div class="stat-lbl">Marcas compatibles</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">USD</div>
+    <div class="stat-lbl">Precios en dólares</div>
+  </div>
+</div>
+
+<!-- MAIN CARD -->
+<div class="main-card">
+  <div class="search-panel">
+    <div class="search-label" id="search-label">Código del toner</div>
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="Ej: CF285X, W1500X, CRG137..." autocomplete="off" spellcheck="false"/>
+    </div>
+    <div class="search-hints">
+      <span class="hint-label">Búsquedas comunes:</span>
+      <span class="hint-chip" onclick="fillSearch('CF285X')">CF285X</span>
+      <span class="hint-chip" onclick="fillSearch('W1500X')">W1500X</span>
+      <span class="hint-chip" onclick="fillSearch('Q2612A')">Q2612A</span>
+      <span class="hint-chip" onclick="fillSearch('CRG137')">CRG137</span>
+      <span class="hint-chip" onclick="fillSearch('MLT-D111S')">MLT-D111S</span>
+    </div>
+  </div>
+  <div class="results-panel" id="results-panel">
+    <div class="state-idle">
+      <div class="state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <p>Escribe el código del toner o el modelo de la impresora<br>para ver la información de compatibilidad.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>MasterPrint · Premium Laserjet Toner Cartridges</strong><br>
+  Precios en USD · Sujetos a cambio sin previo aviso · Venezuela 2026<br>
+  <span style="color:#B0B8C9; font-size:11px;">Compatibilidad consultada en tiempo real con inteligencia artificial</span>
+</footer>
+
+<script>
+const CATALOG = [
+  {code:"285X-UNIV",desc:"CE285X 35X/36X (2,100 Pág)",price:6,cat:"Negro"},
+  {code:"W1500X",desc:"W1500X/150X con chip (1,400 Pág)",price:15,cat:"Negro"},
+  {code:"W1510X",desc:"W1510X/151X con chip",price:21.5,cat:"Negro"},
+  {code:"W1360X",desc:"CARTUCHO 136 X C/CHIP",price:20,cat:"Negro"},
+  {code:"CF248A",desc:"CF248A",price:12,cat:"Negro"},
+  {code:"CE278X",desc:"CE278X",price:6,cat:"Negro"},
+  {code:"CF283X",desc:"CF283x (2,400 Pág)",price:6.9,cat:"Negro"},
+  {code:"Q2612A",desc:"Q2612A/CRG104 (2,000 Pág)",price:6.75,cat:"Negro"},
+  {code:"CF280",desc:"CE505A-CF280A",price:8.95,cat:"Negro"},
+  {code:"Q5949A",desc:"HP Q5949A/Q7553A",price:10.95,cat:"Negro"},
+  {code:"W1105A-JUMBO",desc:"W1105 JUMBO C/CHIP (5000 pág)",price:12.5,cat:"Negro"},
+  {code:"CF226A",desc:"CF226A/CRG052",price:8.95,cat:"Negro"},
+  {code:"CF217A",desc:"CF217A",price:8,cat:"Negro"},
+  {code:"CF230A",desc:"CF230A/CRG051",price:7.5,cat:"Negro"},
+  {code:"CF258X",desc:"CF057/258X no chip",price:16,cat:"Negro"},
+  {code:"W1103A",desc:"HP NEVER STOP W1103A",price:6.95,cat:"Negro"},
+  {code:"057H",desc:"CARTUCHO 057H (10,000 Pág) S/CHIP",price:16,cat:"Negro"},
+  {code:"057H-CH",desc:"CARTUCHO 057H (10,000 Pág) C/CHIP",price:20.8,cat:"Negro"},
+  {code:"FX9",desc:"FX9 104/12a",price:6.75,cat:"Negro"},
+  {code:"T03",desc:"T03 (50,500 Pág)",price:77.5,cat:"Negro"},
+  {code:"T06",desc:"T06 (20,500 Pág) S/CHIP",price:30,cat:"Negro"},
+  {code:"T06-CH",desc:"T06 (20,500 Pág) C/CHIP",price:45,cat:"Negro"},
+  {code:"CRG051",desc:"CRG-051",price:7.5,cat:"Negro"},
+  {code:"MOD-CRG051",desc:"MODULO CRG-051/230A (15,000 Pág)",price:8,cat:"Negro"},
+  {code:"CRG052",desc:"CRG-052",price:8.95,cat:"Negro"},
+  {code:"CRG070H",desc:"CRG-070H",price:19,cat:"Negro"},
+  {code:"CRG071H",desc:"CRG-071H",price:15,cat:"Negro"},
+  {code:"CRG121",desc:"CRG-121",price:18,cat:"Negro"},
+  {code:"CRG137",desc:"CRG-137 (2,400 Pág)",price:6.5,cat:"Negro"},
+  {code:"CRG128",desc:"CRG-128",price:6,cat:"Negro"},
+  {code:"CRG125",desc:"CRG-125",price:6,cat:"Negro"},
+  {code:"CRG120",desc:"CRG-120",price:10,cat:"Negro"},
+  {code:"GPR15",desc:"GPR15",price:19.9,cat:"Negro"},
+  {code:"GPR22",desc:"GPR22",price:8.1,cat:"Negro"},
+  {code:"TAMB-IMG-GPR22",desc:"TAMBOR DE IMAGEN - MODULO GPR22",price:45,cat:"Negro"},
+  {code:"GPR39",desc:"GPR-39",price:19.9,cat:"Negro"},
+  {code:"MLT-D101S",desc:"SAMSUNG D101S (1,800 Pág)",price:9.5,cat:"Negro"},
+  {code:"MLT-D104S",desc:"SAMSUNG D104S",price:10.9,cat:"Negro"},
+  {code:"MLT-D111S",desc:"SAMSUNG D111S (1,800 Pág)",price:8.5,cat:"Negro"},
+  {code:"MLT-D108S",desc:"SAMSUNG D108S",price:12,cat:"Negro"},
+  {code:"CE320A-CB540A-210A",desc:"CB540A/320A/210A (2,000 Pág) — Negro",price:10.95,cat:"Color"},
+  {code:"CE321A-CB541A-211A",desc:"CB541A/321A/211A (2,000 Pág) — Cian",price:10.95,cat:"Color"},
+  {code:"CE322A-CB542A-212A",desc:"CB542A/322A/212A (2,000 Pág) — Amarillo",price:10.95,cat:"Color"},
+  {code:"CE323A-CB543A-213A",desc:"CB543A/323A/213A (2,000 Pág) — Magenta",price:10.95,cat:"Color"},
+  {code:"CE310A-CF350A",desc:"CE310A/CF350A — Negro",price:7.5,cat:"Color"},
+  {code:"CE311A-CF351A",desc:"CE311A/CF351A — Cian",price:7.5,cat:"Color"},
+  {code:"CE312A-CF352A",desc:"CE312A/CF352A — Amarillo",price:7.5,cat:"Color"},
+  {code:"CE313A-CF353A",desc:"CE313A/CF353A — Magenta",price:7.5,cat:"Color"},
+  {code:"T09BK",desc:"T09 CANON BLACK C/CHIP",price:15,cat:"Color"},
+  {code:"T09Y",desc:"T09 CANON YELLOW C/CHIP",price:15,cat:"Color"},
+  {code:"T09C",desc:"T09 CANON CYAN C/CHIP",price:15,cat:"Color"},
+  {code:"T09M",desc:"T09 CANON MAGENTA C/CHIP",price:15,cat:"Color"},
+  {code:"W2110X-206X",desc:"HP 206X/W2110X BLACK C/CHIP",price:15,cat:"Color"},
+  {code:"W2111X-206X",desc:"HP 206X/W2111X YELLOW C/CHIP",price:15,cat:"Color"},
+  {code:"W2112X-206X",desc:"HP 206X/W2112X CYAN C/CHIP",price:15,cat:"Color"},
+  {code:"W2113X-206X",desc:"HP 206X/W2113X MAGENTA C/CHIP",price:15,cat:"Color"},
+  {code:"W2310A-215A",desc:"HP 215A/W2310A BLACK CON CHIP",price:15,cat:"Color"},
+  {code:"W2311A-215A",desc:"HP 215A/W2311A YELLOW CON CHIP",price:15,cat:"Color"},
+  {code:"W2312A-215A",desc:"HP 215A/W2312A CYAN CON CHIP",price:15,cat:"Color"},
+  {code:"W2313A-215A",desc:"HP 215A/W2313A MAGENTA CON CHIP",price:15,cat:"Color"},
+  {code:"W2020X-414X",desc:"HP 414X/W2020X BLACK C/CHIP",price:15,cat:"Color"},
+  {code:"W2021X-414X",desc:"HP 414X/W2021X YELLOW C/CHIP",price:15,cat:"Color"},
+  {code:"W2022X-414X",desc:"HP 414X/W2022X CYAN C/CHIP",price:15,cat:"Color"},
+  {code:"W2023X-414X",desc:"HP 414X/W2023X MAGENTA C/CHIP",price:15,cat:"Color"}
+];
+
+let currentTab = 'toner';
+let debounceTimer = null;
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-toner').className = 'tab-btn' + (tab==='toner'?' active':'');
+  document.getElementById('tab-printer').className = 'tab-btn' + (tab==='printer'?' active':'');
+  const hints = document.querySelector('.search-hints');
+  const lbl = document.getElementById('search-label');
+  const inp = document.getElementById('search-input');
+  if (tab === 'toner') {
+    lbl.textContent = 'Código del toner';
+    inp.placeholder = 'Ej: CF285X, W1500X, CRG137...';
+    hints.style.display = 'flex';
+  } else {
+    lbl.textContent = 'Modelo de impresora';
+    inp.placeholder = 'Ej: HP LaserJet Pro M402dn, Canon MF445dw...';
+    hints.style.display = 'none';
+  }
+  inp.value = '';
+  showIdle();
+}
+
+function fillSearch(val) {
+  document.getElementById('search-input').value = val;
+  document.getElementById('search-input').dispatchEvent(new Event('input'));
+}
+
+function showIdle() {
+  document.getElementById('results-panel').innerHTML = `
+    <div class="state-idle">
+      <div class="state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <p>Escribe el ${currentTab==='toner'?'código del toner':'modelo de la impresora'}<br>para ver la información de compatibilidad.</p>
+    </div>`;
+}
+
+function showLoading(msg) {
+  document.getElementById('results-panel').innerHTML = `
+    <div class="state-loading">
+      <div class="loading-ring"></div>
+      <div class="loading-text">${msg||'Consultando compatibilidad con IA...'}</div>
+    </div>`;
+}
+
+function localSearch(q) {
+  const t = q.toLowerCase();
+  return CATALOG.filter(x => x.code.toLowerCase().includes(t) || x.desc.toLowerCase().includes(t)).slice(0,10);
+}
+
+function renderTonerResults(results, q) {
+  if (!results.length) {
+    document.getElementById('results-panel').innerHTML = `
+      <div class="state-empty">
+        <div class="state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <p>No se encontró "<strong>${q}</strong>" en el catálogo.<br>Verifica el código exacto del toner.</p>
+      </div>`;
+    return;
+  }
+  const panel = document.getElementById('results-panel');
+  panel.innerHTML = `<div class="result-count"><span>${results.length}</span> resultado${results.length!==1?'s':''} para "${q}"</div>`
+    + results.map(t => {
+      const id = 'pr_' + t.code.replace(/[^a-z0-9]/gi,'_');
+      return `<div class="result-card">
+        <div>
+          <div class="rc-code">${t.code}</div>
+          <div class="rc-desc">${t.desc}</div>
+          <div class="rc-badges">
+            <span class="badge-cat ${t.cat==='Color'?'color':''}">${t.cat==='Color'?'Toner Color':'Toner Negro'}</span>
+          </div>
+        </div>
+        <div class="rc-right">
+          <div class="rc-price">$${t.price}</div>
+          <div class="rc-price-label">USD c/u</div>
+        </div>
+        <div class="rc-printers">
+          <div class="rc-printers-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Impresoras compatibles
+          </div>
+          <div class="printer-chips" id="${id}">
+            <span class="printer-loading"><span class="mini-ring"></span> Consultando con IA...</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  results.forEach(t => fetchPrinters(t));
+}
+
+async function fetchPrinters(toner) {
+  const id = 'pr_' + toner.code.replace(/[^a-z0-9]/gi,'_');
+  const el = document.getElementById(id);
+  if (!el) return;
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6", max_tokens:800,
+        system:"Eres experto en consumibles de impresión. Responde SOLO JSON válido, sin texto extra, sin backticks.",
+        messages:[{role:"user",content:`El toner "${toner.code}" (${toner.desc}) ¿con qué modelos de impresora es compatible? JSON: {"printers":["Modelo A","Modelo B",...]} — máximo 8 modelos principales. Si hay múltiples referencias en el código incluye todos.`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(text);
+    if (parsed.printers && parsed.printers.length) {
+      el.innerHTML = parsed.printers.map(p=>`<span class="printer-chip">${p}</span>`).join('');
+    } else {
+      el.innerHTML = '<span style="font-size:12px;color:#9CA3AF;font-style:italic">Sin datos de compatibilidad</span>';
+    }
+  } catch(e) {
+    el.innerHTML = '<span style="font-size:12px;color:#9CA3AF;font-style:italic">Error al consultar</span>';
+  }
+}
+
+async function fetchTonerForPrinter(model) {
+  showLoading(`Buscando toners compatibles con ${model}...`);
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6", max_tokens:1000,
+        system:"Eres experto en consumibles. Responde SOLO JSON válido, sin texto extra, sin backticks.",
+        messages:[{role:"user",content:`Para la impresora "${model}", ¿qué toners del siguiente catálogo son compatibles?\n\nCatálogo: ${JSON.stringify(CATALOG.map(t=>({code:t.code,desc:t.desc})))}\n\nJSON: {"matches":[{"code":"CODIGO_EXACTO","reason":"motivo breve"},...]} — solo códigos del catálogo. Si no hay, {"matches":[],"note":"nota breve"}`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(text);
+    if (!parsed.matches || !parsed.matches.length) {
+      document.getElementById('results-panel').innerHTML = `
+        <div class="state-empty">
+          <div class="state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+          <p>No se encontraron toners compatibles con<br><strong>${model}</strong> en el catálogo MasterPrint.${parsed.note?'<br><span style=\'color:#6B7A99;font-size:13px\'>'+parsed.note+'</span>':''}</p>
+        </div>`;
+      return;
+    }
+    const toners = parsed.matches.map(m=>({...CATALOG.find(t=>t.code===m.code), reason:m.reason})).filter(t=>t.code);
+    const panel = document.getElementById('results-panel');
+    panel.innerHTML = `<div class="result-count">Toners para <span>${model}</span> — ${toners.length} compatible${toners.length!==1?'s':''}</div>`
+      + toners.map(t=>`
+        <div class="result-card">
+          <div>
+            <div class="rc-code">${t.code}</div>
+            <div class="rc-desc">${t.desc}</div>
+            <div class="rc-badges">
+              <span class="badge-cat ${t.cat==='Color'?'color':''}">${t.cat==='Color'?'Toner Color':'Toner Negro'}</span>
+            </div>
+          </div>
+          <div class="rc-right">
+            <div class="rc-price">$${t.price}</div>
+            <div class="rc-price-label">USD c/u</div>
+          </div>
+          ${t.reason?`<div class="rc-reason"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${t.reason}</div>`:''}
+        </div>`).join('');
+  } catch(e) {
+    document.getElementById('results-panel').innerHTML = '<div class="state-empty"><p>Error al consultar. Verifica tu conexión e intenta nuevamente.</p></div>';
+  }
+}
+
+document.getElementById('search-input').addEventListener('input', function() {
+  const q = this.value.trim();
+  clearTimeout(debounceTimer);
+  if (q.length < 2) { showIdle(); return; }
+  if (currentTab === 'toner') {
+    renderTonerResults(localSearch(q), q);
+  } else {
+    document.getElementById('results-panel').innerHTML = '<div class="state-loading" style="padding:32px 16px;"><div style="font-size:13px;color:#6B7A99;">Escribe el modelo completo para buscar...</div></div>';
+    debounceTimer = setTimeout(() => fetchTonerForPrinter(q), 900);
+  }
+});
+</script>
+</body>
+</html>
